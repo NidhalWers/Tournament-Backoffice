@@ -63,6 +63,8 @@
         const goals = getGoalsForMatch(m.id);
         const goalsA = goals.filter(g => g.team === "A");
         const goalsB = goals.filter(g => g.team === "B");
+        const scoreA = m.scoreA === "" || m.scoreA == null ? "" : m.scoreA;
+        const scoreB = m.scoreB === "" || m.scoreB == null ? "" : m.scoreB;
 
         // Balance the display row by row
         const maxGoals = Math.max(goalsA.length, goalsB.length);
@@ -84,24 +86,27 @@
               <span>Match ${matchIndex + 1}</span>
               <time data-group-match-index="${matchIndex}">--:--</time>
             </div>
-            
+            <div class="group-match-content">
+            <div class="group-match-teams">
             <span class="team team-left">${escapeHtml(m.teamAName)}</span>
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'A')">Forfeit</button>
 
-            <input class="score" ${disabled} type="number" min="0" step="1" id="a_${m.id}" value="${m.scoreA || ""}" />
+            <input class="score" ${disabled} type="number" min="0" step="1" id="a_${m.id}" value="${scoreA}" />
             
             <span class="dash">-</span>
 
-            <input class="score" ${disabled} type="number" min="0" step="1" id="b_${m.id}" value="${m.scoreB || ""}" />
+            <input class="score" ${disabled} type="number" min="0" step="1" id="b_${m.id}" value="${scoreB}" />
 
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'B')">Forfeit</button>
             <span class="team team-right">${escapeHtml(m.teamBName)}</span>
-            
-            <button class="save-btn" ${disabled} onclick="saveScore('${m.id}')">Save Score</button>
-          </div>
-
+            </div>
           <div class="goals-container">
             ${goalsHtml}
+          </div>
+            </div>
+            ${m.played
+              ? '<span class="knockout-played-status">Result saved</span>'
+              : `<button class="save-btn" onclick="saveScore('${m.id}')">Save Score</button>`}
           </div>
 
           ${renderMatchRefereeSelector(m)}
