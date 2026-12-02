@@ -2,6 +2,7 @@
 
   let tournamentCreationData = null;
   let isCreatingTournament = false;
+  let tournamentCreationRequestId = null;
   let selectedTournamentTeamIds = new Set();
   let tournamentRegistrationData = null;
   let selectedRegistrationTeamIds = new Set();
@@ -129,6 +130,9 @@
     }
 
     isCreatingTournament = true;
+    if (!tournamentCreationRequestId) {
+      tournamentCreationRequestId = crypto.randomUUID();
+    }
     submitButton.disabled = true;
     submitButton.textContent = "Creating…";
     feedback.textContent = "Creating the tournament…";
@@ -138,6 +142,7 @@
     google.script.run
       .withSuccessHandler(tournament => {
         isCreatingTournament = false;
+        tournamentCreationRequestId = null;
         submitButton.disabled = false;
         submitButton.textContent = "Create tournament";
         hideLoader();
@@ -161,7 +166,8 @@
         name,
         date: dateInput.value,
         formatId: format.id,
-        teamIds
+        teamIds,
+        requestId: tournamentCreationRequestId
       });
   }
 

@@ -14,9 +14,13 @@
         }
         const select = document.getElementById("tournamentSelect");
 
-        select.innerHTML = res
-          .map(t => `<option value="${t.id}">${t.name}</option>`)
-          .join("");
+        select.innerHTML = "";
+        res.forEach(tournament => {
+          const option = document.createElement("option");
+          option.value = tournament.id;
+          option.textContent = tournament.name;
+          select.appendChild(option);
+        });
       })
       .withFailureHandler(function (err) {
         hideLoader();

@@ -25,7 +25,8 @@ function createTeam(teamName) {
       existingTeams,
       () => getNextTeamId(existingTeams)
     );
-    sheet.appendRow([team.id, team.name]);
+    sheet.appendRow([team.id, team.name.startsWith("=") ? "'" + team.name : team.name]);
+    SpreadsheetApp.flush();
 
     return team;
   } finally {

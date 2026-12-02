@@ -1,4 +1,19 @@
 function generateGroupMatches(tournamentId) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const tournament = getSheetData("Tournaments")
+      .find(entry => String(entry.id) === String(tournamentId));
+    if (!tournament || String(tournament.status).trim().toUpperCase() !== "REGISTRATION") {
+      throw new Error("Group matches can only be generated during registration.");
+    }
+    return generateGroupMatchesLocked(tournamentId);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function generateGroupMatchesLocked(tournamentId) {
   Logger.log("tournamentId : "+tournamentId);
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -62,13 +77,23 @@ function generateGroupMatches(tournamentId) {
   });
 
   if (matches.length > 0) {
-    matchesSheet.getRange(
-      matchesSheet.getLastRow() + 1,
+    const firstRow = matchesSheet.getLastRow() + 1;
+    const range = matchesSheet.getRange(
+      firstRow,
       1,
       matches.length,
       matches[0].length
-    ).setValues(matches);
-    setTournamentStatus(tournamentId, "GROUP");
+    );
+    try {
+      range.setValues(matches);
+      SpreadsheetApp.flush();
+      setTournamentStatus(tournamentId, "GROUP");
+      SpreadsheetApp.flush();
+    } catch (error) {
+      range.clearContent();
+      SpreadsheetApp.flush();
+      throw error;
+    }
   }
 
   return matches;

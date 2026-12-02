@@ -31,6 +31,7 @@ function drawTournamentGroups(tournamentId) {
       getOverallRankedTeamIds()
     );
     saveTournamentGroupAssignments(tournamentTeamsSheet, tournamentId, assignments);
+    SpreadsheetApp.flush();
 
     return assignments;
   } finally {

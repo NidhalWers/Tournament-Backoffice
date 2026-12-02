@@ -8,7 +8,7 @@
       <div class="match-wrapper">
 
         <div class="team-line">
-          <span>${m.teamAName || "-"}</span>
+          <span>${escapeHtml(m.teamAName || "-")}</span>
           <div class="score-actions">
             <input type="number" min="0" id="a_${m.id}" value="${m.scoreA || ""}" ${disabled}/>
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'A')">Forfeit</button>
@@ -16,7 +16,7 @@
         </div>
 
         <div class="team-line">
-          <span>${m.teamBName || "-"}</span>
+          <span>${escapeHtml(m.teamBName || "-")}</span>
           <div class="score-actions">
             <input type="number" min="0" id="b_${m.id}" value="${m.scoreB || ""}" ${disabled}/>
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'B')">Forfeit</button>
@@ -85,7 +85,7 @@
               <time data-group-match-index="${matchIndex}">--:--</time>
             </div>
             
-            <span class="team team-left">${m.teamAName}</span>
+            <span class="team team-left">${escapeHtml(m.teamAName)}</span>
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'A')">Forfeit</button>
 
             <input class="score" ${disabled} type="number" min="0" step="1" id="a_${m.id}" value="${m.scoreA || ""}" />
@@ -95,7 +95,7 @@
             <input class="score" ${disabled} type="number" min="0" step="1" id="b_${m.id}" value="${m.scoreB || ""}" />
 
             <button class="forfeit-btn" ${disabled} onclick="setForfeit('${m.id}', 'B')">Forfeit</button>
-            <span class="team team-right">${m.teamBName}</span>
+            <span class="team team-right">${escapeHtml(m.teamBName)}</span>
             
             <button class="save-btn" ${disabled} onclick="saveScore('${m.id}')">Save Score</button>
           </div>
@@ -210,7 +210,7 @@
         const tr = document.createElement("tr");
 
         tr.innerHTML = `
-        <td>${t.team}</td>
+        <td>${escapeHtml(t.team)}</td>
         <td>${t.pts}</td>
         <td>${t.played}</td>
         <td>${t.win}</td>

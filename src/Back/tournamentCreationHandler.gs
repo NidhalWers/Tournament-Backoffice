@@ -64,10 +64,12 @@ function updateTournamentTeams(tournamentId, selectedTeamIds) {
       existingTournamentTeams,
       selectedTeamIds,
       getSheetData("Teams"),
-      () => Utilities.getUuid()
+      () => Utilities.getUuid(),
+      tournamentId
     );
 
     saveUpdatedTournamentTeams(tournamentTeamsSheet, tournamentId, updatedTournamentTeams);
+    SpreadsheetApp.flush();
 
     return updatedTournamentTeams;
   } finally {
@@ -75,7 +77,7 @@ function updateTournamentTeams(tournamentId, selectedTeamIds) {
   }
 }
 
-function buildUpdatedTournamentTeams(existingTournamentTeams, selectedTeamIds, availableTeams, createTournamentTeamId = () => Utilities.getUuid()) {
+function buildUpdatedTournamentTeams(existingTournamentTeams, selectedTeamIds, availableTeams, createTournamentTeamId = () => Utilities.getUuid(), requestedTournamentId = "") {
   const normalizedTeamIds = Array.isArray(selectedTeamIds)
     ? selectedTeamIds.map(teamId => String(teamId))
     : [];
@@ -99,7 +101,7 @@ function buildUpdatedTournamentTeams(existingTournamentTeams, selectedTeamIds, a
   existingTournamentTeams.forEach(team => existingTeamByTeamId[String(team.teamId)] = team);
   const tournamentId = existingTournamentTeams.length > 0
     ? existingTournamentTeams[0].tournamentId
-    : "";
+    : requestedTournamentId;
 
   return normalizedTeamIds.map(teamId => {
     const existingTeam = existingTeamByTeamId[teamId];
@@ -180,6 +182,11 @@ function createTournament(request) {
   let tournamentRowIndex = null;
 
   try {
+    const requestId = request && request.requestId;
+    const cache = CacheService.getScriptCache();
+    const cacheKey = requestId ? "tournament-create-" + requestId : null;
+    const previousResult = cacheKey && cache.get(cacheKey);
+    if (previousResult) return JSON.parse(previousResult);
     const existingTournaments = getSheetData("Tournaments");
     const creation = buildNewTournament(
       request,
@@ -201,6 +208,15 @@ function createTournament(request) {
       tournamentHeaders
     );
     appendSheetRecords(tournamentTeamsSheet, creation.tournamentTeams, tournamentTeamHeaders);
+    SpreadsheetApp.flush();
+
+    if (cacheKey) {
+      try {
+        cache.put(cacheKey, JSON.stringify(creation.tournament), 21600);
+      } catch (cacheError) {
+        Logger.log("Unable to cache tournament creation: " + cacheError.message);
+      }
+    }
 
     return creation.tournament;
   } catch (error) {
@@ -274,7 +290,9 @@ function appendSheetRecords(sheet, records, headers) {
 
   const firstRow = sheet.getLastRow() + 1;
   const values = records.map(record => sheetHeaders.map(header =>
-    Object.prototype.hasOwnProperty.call(record, header) ? record[header] : ""
+    Object.prototype.hasOwnProperty.call(record, header)
+      ? (typeof record[header] === "string" && record[header].startsWith("=") ? "'" + record[header] : record[header])
+      : ""
   ));
 
   sheet.getRange(firstRow, 1, values.length, sheetHeaders.length).setValues(values);
